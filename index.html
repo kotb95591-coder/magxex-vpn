@@ -9,21 +9,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #111113;
-      --surface: #1a1b1f;
-      --surface-hover: #22242a;
-      --ink: #f4f4f6;
-      --muted: #8e929b;
-      --accent: #ffffff;
-      --accent-ink: #111113;
-      --ok: #2ea043;
+      --bg: #040406;
+      --surface: rgba(12, 18, 24, 0.72);
+      --surface-hover: rgba(20, 32, 42, 0.85);
+      --ink: #eef2f6;
+      --muted: #8a99a8;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-ink: #041b1a;
+      --ok: #34d399;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      background: #040406 url('bg.jpg') center / cover no-repeat fixed;
       color: var(--ink);
       line-height: 1.5;
       min-height: 100vh;
@@ -31,31 +32,44 @@
       align-items: center;
       justify-content: center;
       padding: 32px 20px;
+      position: relative;
+      overflow-x: hidden;
     }
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 920px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 32px;
     }
 
     .brand-name {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
     .card {
       background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border-radius: 24px;
-      padding: 28px;
-      margin-bottom: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .card-title {
@@ -66,10 +80,10 @@
     }
 
     .sub-url {
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: inherit;
       font-size: 13px;
       color: var(--muted);
-      background: var(--bg);
+      background: rgba(5, 10, 20, 0.55);
       border-radius: 14px;
       padding: 14px 16px;
       word-break: break-all;
@@ -88,11 +102,15 @@
       background: var(--accent);
       color: var(--accent-ink);
       cursor: pointer;
-      transition: opacity 0.15s ease, background 0.15s ease;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary:hover {
-      opacity: 0.9;
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
     }
 
     .btn-primary.copied {
@@ -102,9 +120,59 @@
 
     .clients {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin-top: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 6, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #101720;
+      border-radius: 24px;
+      padding: 28px;
+      text-align: center;
+      max-width: 320px;
+      width: 100%;
+    }
+
+    .modal img {
+      display: block;
+      margin: 0 auto 16px;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 10px;
+    }
+
+    .modal-close {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .client-btn {
@@ -114,7 +182,7 @@
       text-align: center;
       padding: 12px 10px;
       border-radius: 14px;
-      background: var(--bg);
+      background: rgba(5, 10, 20, 0.55);
       color: var(--ink);
       text-decoration: none;
       transition: background 0.15s ease;
@@ -126,56 +194,71 @@
 
     .locations {
       background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border-radius: 24px;
-      padding: 20px 28px;
+      padding: 16px 28px;
     }
 
     .loc-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       padding: 12px 0;
       font-size: 15px;
       font-weight: 500;
     }
 
     .loc-item + .loc-item {
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; gap: 16px; }
       .card { padding: 22px; border-radius: 20px; }
-      .locations { padding: 16px 22px; border-radius: 20px; }
+      .locations { padding: 14px 22px; border-radius: 20px; }
       .clients { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+
   <main class="container">
     <div class="brand">
       <img src="logo.png" alt="Magxex VPN" width="36" height="36" style="display:block;object-fit:contain;">
       <span class="brand-name">Magxex VPN</span>
     </div>
 
-    <section class="card">
-      <div class="card-title">Подписка</div>
-      <div class="sub-url" id="subUrl">https://kotb95591-coder.github.io/magxex-vpn/sub.txt</div>
-      <button class="btn-primary" id="copyBtn" type="button">Скопировать ссылку</button>
-      <div class="clients">
-        <a class="client-btn" id="v2raytunLink" href="#">v2RayTun</a>
-        <a class="client-btn" id="v2boxLink" href="#">V2Box</a>
-        <a class="client-btn" id="happLink" href="#">Happ</a>
-      </div>
-    </section>
+    <div class="layout">
+      <section class="card">
+        <div>
+          <div class="card-title">Подписка</div>
+          <div class="sub-url" id="subUrl">https://kotb95591-coder.github.io/magxex-vpn/sub.txt</div>
+          <button class="btn-primary" id="copyBtn" type="button">Скопировать ссылку</button>
+        </div>
+        <div class="clients">
+          <a class="client-btn" id="v2raytunLink" href="#">v2RayTun</a>
+          <a class="client-btn" id="v2boxLink" href="#">V2Box</a>
+          <a class="client-btn" id="happLink" href="#">Happ</a>
+          <button class="client-btn" id="qrBtn" type="button" style="border:none;cursor:pointer;">QR-код</button>
+        </div>
+      </section>
 
-    <section class="locations">
-      <div class="loc-item"><span>🇩🇪 Германия</span></div>
-      <div class="loc-item"><span>🇳🇱 Нидерланды</span></div>
-      <div class="loc-item"><span>🇫🇮 Финляндия</span></div>
-      <div class="loc-item"><span>🇵🇱 Польша</span></div>
-      <div class="loc-item"><span>🇷🇺 Обход глушилок</span></div>
-    </section>
+      <section class="locations">
+        <div class="loc-item"><span>🇩🇪 Германия</span></div>
+        <div class="loc-item"><span>🇳🇱 Нидерланды</span></div>
+        <div class="loc-item"><span>🇫🇮 Финляндия</span></div>
+        <div class="loc-item"><span>🇵🇱 Польша</span></div>
+        <div class="loc-item"><span>🇷🇺 Обход глушилок</span></div>
+      </section>
+    </div>
   </main>
+
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-label="QR-код подписки">
+    <div class="modal">
+      <img id="qrImg" width="220" height="220" alt="QR-код подписки">
+      <button class="modal-close" id="qrClose" type="button">Закрыть</button>
+    </div>
+  </div>
 
   <script>
     const subUrl = 'https://kotb95591-coder.github.io/magxex-vpn/sub.txt';
@@ -202,6 +285,18 @@
         sel.removeAllRanges();
         sel.addRange(range);
       }
+    });
+    const qrModal = document.getElementById('qrModal');
+    const qrImg = document.getElementById('qrImg');
+    document.getElementById('qrBtn').addEventListener('click', () => {
+      if (!qrImg.src) {
+        qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encoded;
+      }
+      qrModal.classList.add('open');
+    });
+    document.getElementById('qrClose').addEventListener('click', () => qrModal.classList.remove('open'));
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) qrModal.classList.remove('open');
     });
   </script>
 </body>
